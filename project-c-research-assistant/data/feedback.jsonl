@@ -1,0 +1,4 @@
+{"query": "How does attention work?", "doc_ids": ["1"], "response": "Attention computes weighted sums...", "rating": 5}
+{"query": "How does attention work?", "doc_ids": ["1"], "response": "Attention is a neural network...", "rating": 2}
+{"query": "How does attention work?", "doc_ids": ["1"], "response": "Attention computes weighted sums...", "rating": 5}
+{"query": "How does attention work?", "doc_ids": ["1"], "response": "Attention is a neural network...", "rating": 2}
