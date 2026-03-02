@@ -76,6 +76,10 @@ def train(args):
     }
     config = configs[args.config]
     config.block_size = args.block_size or config.block_size
+    # Data is tokenized with tiktoken GPT-2 (vocab_size=50257) — override tiny config
+    if args.dataset in ("tinystories", "openwebtext") and config.vocab_size != 50257:
+        print(f"Overriding vocab_size {config.vocab_size} -> 50257 (tiktoken GPT-2)")
+        config.vocab_size = 50257
     print(f"Config: {args.config} | {config.n_layer}L {config.n_head}H {config.n_embd}E | block_size={config.block_size}")
 
     # Data
@@ -109,7 +113,7 @@ def train(args):
             "weight_decay": args.weight_decay,
         },
         {
-            "params": [p for n, p in model.named_parameters() if p.dim() < 1],
+            "params": [p for n, p in model.named_parameters() if p.dim() < 2],
             "weight_decay": 0.0,
         },
     ]

@@ -9,17 +9,24 @@ build/
 # Virtual environment
 .venv/
 
-# Data & models (too large for git)
+# Model checkpoints (too large for git)
 *.pt
 *.pth
 *.bin
 *.safetensors
 *.ckpt
-checkpoints/
-data/*.txt
-data/*.jsonl
-data/*.parquet
-data/*.arrow
+**/checkpoints/
+
+# Large data files
+**/data/*.bin
+**/data/*.parquet
+**/data/*.arrow
+**/data/alpaca_data.json
+
+# Keep small data files that are part of the project
+!**/data/feedback.jsonl
+!**/data/feedback_extended.jsonl
+!**/data/eval_results.json
 
 # Jupyter
 .ipynb_checkpoints/
