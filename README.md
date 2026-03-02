@@ -29,12 +29,26 @@ python project-a-mini-llm/src/train.py --config gpt2-small --dataset tinystories
 - GRU-based instruction encoder for language-conditioned policies
 - Trains on CPU (RL is CPU-bound) — works on any machine
 
+**Trained Results:**
+
+| Environment | Avg Return | Steps to Solve | Training Time |
+|------------|-----------|---------------|---------------|
+| Empty-5x5 | 0.94 | ~5 steps | 46 seconds |
+| DoorKey-6x6 | 0.97 | ~14 steps | 40 minutes |
+
+![DoorKey-6x6 Agent](project-b-game-agent/demos/doorkey_6x6_trained.gif)
+
+*Trained PPO agent solving DoorKey-6x6: picks up key, navigates to door, unlocks it, reaches goal.*
+
 ```bash
 # Quick training (~45 sec)
 python project-b-game-agent/src/train_ppo.py --env MiniGrid-Empty-5x5-v0 --total_timesteps 20000
 
-# Full training (~10 min)
+# Full training (~40 min on Mac Mini M4 Pro)
 python project-b-game-agent/src/train_ppo.py --env MiniGrid-DoorKey-6x6-v0 --total_timesteps 1000000
+
+# Visualize trained agent
+python project-b-game-agent/src/visualize.py --checkpoint project-b-game-agent/checkpoints/MiniGrid-DoorKey-6x6-v0_final.pt --mode gif
 ```
 
 ### Project C: AI Research Assistant with Feedback Learning
@@ -81,7 +95,10 @@ ml-portfolio/
 ├── project-b-game-agent/
 │   └── src/
 │       ├── ppo_agent.py     # PPO + Actor-Critic from scratch
-│       └── train_ppo.py     # Training on MiniGrid environments
+│       ├── train_ppo.py     # Training on MiniGrid environments
+│       ├── visualize.py     # Agent visualization (live, GIF, frames)
+│       └── record_all.py    # Batch recording of all trained agents
+│   └── demos/               # Trained agent GIFs
 ├── project-c-research-assistant/
 │   └── src/
 │       └── retriever.py     # Hybrid retrieval + feedback store
