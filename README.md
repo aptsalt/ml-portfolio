@@ -29,20 +29,29 @@ python project-a-mini-llm/src/train.py --config gpt2-small --dataset tinystories
 - GRU-based instruction encoder for language-conditioned policies
 - Trains on CPU (RL is CPU-bound) — works on any machine
 
-**Trained Results:**
+**Trained Results (all on Mac Mini M4 Pro CPU):**
 
-| Environment | Avg Return | Steps to Solve | Training Time |
-|------------|-----------|---------------|---------------|
-| Empty-5x5 | 0.94 | ~5 steps | 46 seconds |
-| DoorKey-6x6 | 0.97 | ~14 steps | 40 minutes |
+| Environment | Skill Tested | Avg Return | Steps to Solve | Training |
+|------------|-------------|-----------|---------------|----------|
+| Empty-5x5 | Basic navigation | 0.94 | ~5 steps | 20K steps, 46s |
+| DoorKey-6x6 | Key-door puzzles | 0.97 | ~14 steps | 1M steps, 40min |
+| MultiRoom-N2-S4 | Multi-room exploration | 0.84 | ~8 steps | 500K steps, 23min |
+| LavaCrossingS9N1 | Obstacle avoidance | 0.10 | partial | 1M steps, 44min |
 
 ![DoorKey-6x6 Agent](project-b-game-agent/demos/doorkey_6x6_trained.gif)
 
-*Trained PPO agent solving DoorKey-6x6: picks up key, navigates to door, unlocks it, reaches goal.*
+*DoorKey-6x6: Agent picks up key, navigates to door, unlocks it, reaches goal in ~14 steps.*
+
+![MultiRoom-N2-S4 Agent](project-b-game-agent/demos/multiroom_n2s4_trained.gif)
+
+*MultiRoom-N2-S4: Agent navigates through connected rooms to reach the goal in ~8 steps.*
 
 ```bash
 # Quick training (~45 sec)
 python project-b-game-agent/src/train_ppo.py --env MiniGrid-Empty-5x5-v0 --total_timesteps 20000
+
+# Medium training (~25 min)
+python project-b-game-agent/src/train_ppo.py --env MiniGrid-MultiRoom-N2-S4-v0 --total_timesteps 500000
 
 # Full training (~40 min on Mac Mini M4 Pro)
 python project-b-game-agent/src/train_ppo.py --env MiniGrid-DoorKey-6x6-v0 --total_timesteps 1000000
