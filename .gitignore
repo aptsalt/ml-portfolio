@@ -43,3 +43,12 @@ wandb/
 
 # Logs
 *.log
+
+# Environments
+.env
+.env.*
+!.env.example
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
