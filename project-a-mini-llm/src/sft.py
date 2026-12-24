@@ -21,15 +21,13 @@ Usage:
 import argparse
 import math
 import time
-from pathlib import Path
 from contextlib import nullcontext
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
-from torch.utils.data import Dataset
-
 from model import GPT
-
+from torch.utils.data import Dataset
 
 ALPACA_TEMPLATE = (
     "Below is an instruction that describes a task. "

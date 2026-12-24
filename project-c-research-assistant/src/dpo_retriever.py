@@ -23,11 +23,9 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch.utils.data import Dataset
-
-from sentence_transformers import SentenceTransformer
-
 from retriever import Document, FeedbackStore
+from sentence_transformers import SentenceTransformer
+from torch.utils.data import Dataset
 
 
 class RetrieverPreferenceDataset(Dataset):

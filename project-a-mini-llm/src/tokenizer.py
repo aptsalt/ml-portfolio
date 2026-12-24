@@ -9,10 +9,10 @@ Implements the same algorithm used by GPT-2/GPT-3/GPT-4:
 Reference: Sennrich et al., 2015 — "Neural Machine Translation of Rare Words with Subword Units"
 """
 
-import re
 import json
-from pathlib import Path
+import re
 from collections import Counter
+from pathlib import Path
 
 
 class BPETokenizer:

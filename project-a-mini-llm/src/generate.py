@@ -6,9 +6,10 @@ Usage:
 """
 
 import argparse
-import torch
+
 import tiktoken
-from model import GPT, GPTConfig
+import torch
+from model import GPT
 
 
 def generate(args):

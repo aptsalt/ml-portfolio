@@ -10,11 +10,11 @@ Reference: Cormack et al., 2009 — "Reciprocal Rank Fusion"
 """
 
 import json
-import numpy as np
-from pathlib import Path
 from dataclasses import dataclass
+from pathlib import Path
 
 import faiss
+import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 

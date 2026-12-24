@@ -9,11 +9,11 @@ Supports:
 Tokenizes, chunks into block_size sequences, and creates train/val splits.
 """
 
-import os
+from pathlib import Path
+
 import numpy as np
 import torch
 from torch.utils.data import Dataset
-from pathlib import Path
 
 
 class TextDataset(Dataset):
@@ -106,7 +106,7 @@ def prepare_tinystories(data_dir: str = "data", block_size: int = 512):
     n_train = tokenize("train", train_path)
     n_val = tokenize("validation", val_path)
 
-    print(f"\nDataset prepared:")
+    print("\nDataset prepared:")
     print(f"  Train: {n_train:,} tokens ({n_train * 2 / 1e6:.1f} MB)")
     print(f"  Val:   {n_val:,} tokens ({n_val * 2 / 1e6:.1f} MB)")
 
@@ -177,7 +177,7 @@ def prepare_openwebtext(data_dir: str = "data", block_size: int = 1024):
     n_train = tokenize(split["train"], train_path, "train")
     n_val = tokenize(split["test"], val_path, "val")
 
-    print(f"\nDataset prepared:")
+    print("\nDataset prepared:")
     print(f"  Train: {n_train:,} tokens ({n_train * 2 / 1e9:.1f} GB)")
     print(f"  Val:   {n_val:,} tokens ({n_val * 2 / 1e6:.1f} MB)")
 

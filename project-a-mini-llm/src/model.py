@@ -12,10 +12,11 @@ Reference: Vaswani et al., 2017 — "Attention Is All You Need"
 """
 
 import math
+from dataclasses import dataclass
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from dataclasses import dataclass
 
 
 @dataclass
@@ -337,7 +338,7 @@ if __name__ == "__main__":
     model = GPT(config).to(device)
 
     # Print parameter breakdown
-    print(f"\nParameter breakdown:")
+    print("\nParameter breakdown:")
     for k, v in model.count_parameters().items():
         print(f"  {k}: {v}")
 
@@ -345,7 +346,7 @@ if __name__ == "__main__":
     x = torch.randint(0, config.vocab_size, (2, 32), device=device)
     targets = torch.randint(0, config.vocab_size, (2, 32), device=device)
     logits, loss = model(x, targets)
-    print(f"\nForward pass:")
+    print("\nForward pass:")
     print(f"  Input shape:  {x.shape}")
     print(f"  Logits shape: {logits.shape}")
     print(f"  Loss: {loss.item():.4f}")
@@ -353,7 +354,7 @@ if __name__ == "__main__":
     # Test generation
     prompt = torch.zeros((1, 1), dtype=torch.long, device=device)
     generated = model.generate(prompt, max_new_tokens=20, temperature=1.0, top_k=10)
-    print(f"\nGeneration:")
+    print("\nGeneration:")
     print(f"  Generated {generated.shape[1]} tokens")
     print(f"  Token IDs: {generated[0].tolist()}")
 
