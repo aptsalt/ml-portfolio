@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt ruff pytest
+      - run: ruff check .
+      - run: python -m compileall -q project-a-mini-llm/src project-b-game-agent/src project-c-research-assistant/src
+      - run: pytest -q
+      - name: PPO smoke run
+        run: >
+          python project-b-game-agent/src/train_ppo.py --env MiniGrid-Empty-5x5-v0
+          --total_timesteps 2048 --save_interval 1000
+      - name: Retrieval evaluation (downloads all-MiniLM-L6-v2)
+        run: python project-c-research-assistant/src/evaluate.py
+      - name: Retriever DPO, one epoch
+        run: >
+          python project-c-research-assistant/src/dpo_retriever.py --epochs 1
+          --feedback_path project-c-research-assistant/data/feedback_extended.jsonl
+          --output_dir /tmp/retriever
