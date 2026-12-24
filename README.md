@@ -1,96 +1,83 @@
-# ML Portfolio — 3 Projects Covering the Full AI/ML Stack
+# ML Portfolio
 
-Three production-grade projects demonstrating deep learning, reinforcement learning, LLM training, RAG, and evaluation — built from scratch in PyTorch.
+[![CI](https://github.com/aptsalt/ml-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/aptsalt/ml-portfolio/actions/workflows/ci.yml)
+
+Three learning projects: a GPT with SFT and DPO, a PPO agent for MiniGrid, and hybrid retrieval with feedback-driven fine-tuning. The model, training loops, DPO loss, PPO and rank fusion are written directly in PyTorch and Python. Tokenization for GPT training uses `tiktoken`, datasets come from Hugging Face `datasets`, and retrieval builds on `sentence-transformers`, FAISS and `rank-bm25`.
 
 ## Projects
 
-### Project A: Mini LLM From Scratch + RLHF Alignment
-**Skills:** Deep Learning, NLP, Transformers, Pre-training, Fine-tuning, RLHF/DPO
+### Project A: Mini LLM + DPO Alignment
+**Skills:** Deep Learning, NLP, Transformers, Pre-training, Fine-tuning, DPO
 
-- BPE tokenizer implemented from scratch
-- GPT decoder-only transformer (124M params) in pure PyTorch
-- Pre-training on TinyStories (474M tokens)
+- GPT decoder-only transformer in PyTorch (GPT-2 Small shape, about 124M parameters)
+- Byte-level BPE tokenizer written from scratch as a standalone module (training uses `tiktoken`'s GPT-2 encoding)
+- Pre-training on TinyStories
 - Supervised fine-tuning (SFT) on 52K Alpaca instructions
 - DPO alignment from scratch (no TRL dependency)
-- Cosine LR schedule, gradient checkpointing, mixed precision (FP16)
+- Cosine LR schedule, gradient accumulation, mixed precision (FP16)
 
-**Training Results (RTX 4090, 16GB VRAM):**
-
-| Stage | Loss | Steps | Throughput |
-|-------|------|-------|------------|
-| Pre-train | 10.68 → 1.09 (val) | 10K | ~110K tok/s |
-| SFT | 0.60 → 0.22 | 2K | — |
-| DPO | 0.83 → 0.02 (100% pref acc) | 500 | — |
-
-**Sample Generation (pretrained):**
-> *"Once upon a time, there was a little boy named Timmy. Timmy loved to play outside in the snow. One day, he built a snowman and pretended to be a snowman..."*
+No checkpoints or training logs are committed, so this README quotes no training results. If `--data` points to a missing file, `dpo.py` writes a tiny sample set (five prompt pairs, repeated) that only checks the pipeline; accuracy on it says nothing about model quality.
 
 ```bash
 # Validate pipeline (Mac, ~2 min)
 python project-a-mini-llm/src/train.py --config tiny --dataset tinystories --max_steps 50
 
-# Full pre-training (RTX 4090, ~50 min)
+# Pre-training (NVIDIA GPU)
 python project-a-mini-llm/src/train.py --config small-16gb --dataset tinystories --max_steps 10000 --fp16 --device cuda
 
-# SFT on instruction data (~3 min)
+# SFT on instruction data (downloads Alpaca)
 python project-a-mini-llm/src/sft.py --checkpoint checkpoints/best.pt --dataset alpaca --max_steps 2000 --fp16
 
-# DPO alignment (~1 min)
+# DPO alignment
 python project-a-mini-llm/src/dpo.py --checkpoint checkpoints/sft_final.pt --data data/prefs.jsonl --max_steps 500 --fp16
 
 # Generate text
 python project-a-mini-llm/src/generate.py --checkpoint checkpoints/dpo_final.pt --prompt "Once upon a time"
 ```
 
-### Project B: Autonomous Game Agent with Language Interface
-**Skills:** Reinforcement Learning, PPO, Actor-Critic, CNN, Language Conditioning
+### Project B: PPO Game Agent
+**Skills:** Reinforcement Learning, PPO, Actor-Critic, CNN
 
 - PPO agent from scratch with GAE, clipped surrogate, entropy bonus
 - CNN observation encoder for MiniGrid environments
-- GRU-based instruction encoder for language-conditioned policies
-- Trains on CPU (RL is CPU-bound) — works on any machine
+- GRU instruction encoder for language-conditioned policies (implemented in `ActorCritic`, not used by `train_ppo.py`)
+- Trains on CPU
 
-**Trained Results (all on Mac Mini M4 Pro CPU):**
-
-| Environment | Skill Tested | Avg Return | Steps to Solve | Training |
-|------------|-------------|-----------|---------------|----------|
-| Empty-5x5 | Basic navigation | 0.94 | ~5 steps | 20K steps, 46s |
-| DoorKey-6x6 | Key-door puzzles | 0.97 | ~14 steps | 1M steps, 40min |
-| MultiRoom-N2-S4 | Multi-room exploration | 0.84 | ~8 steps | 500K steps, 23min |
-| LavaCrossingS9N1 | Obstacle avoidance | 0.10 | partial | 1M steps, 44min |
+Recorded runs of trained agents (checkpoints and training logs are not committed):
 
 ![DoorKey-6x6 Agent](project-b-game-agent/demos/doorkey_6x6_trained.gif)
 
-*DoorKey-6x6: Agent picks up key, navigates to door, unlocks it, reaches goal in ~14 steps.*
+*DoorKey-6x6: pick up the key, unlock the door, reach the goal.*
 
 ![MultiRoom-N2-S4 Agent](project-b-game-agent/demos/multiroom_n2s4_trained.gif)
 
-*MultiRoom-N2-S4: Agent navigates through connected rooms to reach the goal in ~8 steps.*
+*MultiRoom-N2-S4: cross connected rooms to the goal.*
 
 ```bash
-# Quick training (~45 sec)
+# Quick training
 python project-b-game-agent/src/train_ppo.py --env MiniGrid-Empty-5x5-v0 --total_timesteps 20000
 
-# Medium training (~25 min)
+# Medium training
 python project-b-game-agent/src/train_ppo.py --env MiniGrid-MultiRoom-N2-S4-v0 --total_timesteps 500000
 
-# Full training (~40 min on Mac Mini M4 Pro)
+# Full training
 python project-b-game-agent/src/train_ppo.py --env MiniGrid-DoorKey-6x6-v0 --total_timesteps 1000000
 
 # Visualize trained agent
 python project-b-game-agent/src/visualize.py --checkpoint project-b-game-agent/checkpoints/MiniGrid-DoorKey-6x6-v0_final.pt --mode gif
 ```
 
-### Project C: AI Research Assistant with Feedback Learning
+### Project C: Hybrid Retrieval with Feedback Learning
 **Skills:** RAG, Hybrid Retrieval, BM25, FAISS, Sentence Transformers, DPO, Evaluation
 
 - Hybrid retriever: BM25 + dense vectors + Reciprocal Rank Fusion
 - Feedback collection system for DPO preference pair generation
-- FAISS vector index for scalable similarity search
+- FAISS flat (exact) inner-product index
 - Evaluation pipeline: MRR, NDCG@K, Recall@K, Precision@K
-- DPO fine-tuning for dense retriever using preference feedback
+- DPO-style fine-tuning of the dense encoder on preference feedback
+- Retrieval only: there is no answer-generation step
 
-**Evaluation Results (BM25 vs Dense vs Hybrid):**
+**Evaluation on the built-in toy set** (12 documents, 10 queries; from [`eval_results.json`](project-c-research-assistant/data/eval_results.json), too small to generalise from):
 
 | Metric | BM25 | Dense | Hybrid |
 |--------|------|-------|--------|
@@ -112,16 +99,21 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Requires Python 3.12 or newer. Run all commands from the repository root.
+
+## Tests
+
+```bash
+pip install ruff pytest
+ruff check .
+pytest
+```
+
+Tests that need PyTorch or FAISS are skipped when those are not installed. CI installs CPU-only PyTorch and also runs a short PPO training, the retrieval evaluation and one DPO retriever epoch.
+
 ## Hardware
 
-Developed on Mac Mini M4 Pro (24GB). GPU training on RTX 4090 Laptop (16GB VRAM).
-
-| Component | Mac Mini (dev) | RTX 4090 (training) |
-|-----------|---------------|-------------------|
-| Pre-training | Smoke tests | Full training (~50 min) |
-| RL training | Full training | Full training |
-| RAG pipeline | Full pipeline | Full pipeline |
-| SFT + DPO | Smoke tests | Full alignment (~5 min) |
+Developed on a Mac Mini M4 Pro; GPU training on an RTX 4090 Laptop (16GB VRAM).
 
 ## Architecture
 
@@ -148,5 +140,7 @@ ml-portfolio/
 │       ├── retriever.py     # Hybrid retrieval + feedback store
 │       ├── evaluate.py      # Retrieval evaluation (MRR, NDCG, Recall)
 │       └── dpo_retriever.py # DPO fine-tuning for dense retriever
+├── tests/
+├── pyproject.toml
 └── requirements.txt
 ```

@@ -13,15 +13,14 @@ Usage:
     python evaluate.py --eval_data path   # Run on custom eval data
 """
 
+import argparse
 import json
 import math
 import time
-import argparse
 from dataclasses import dataclass
 
 import numpy as np
-
-from retriever import HybridRetriever, Document
+from retriever import Document, HybridRetriever
 
 
 @dataclass
@@ -38,7 +37,7 @@ def mrr(results_per_query: list[list[str]], relevant_per_query: list[set[str]]) 
     MRR = mean(1/rank_of_first_relevant) across all queries.
     """
     reciprocal_ranks = []
-    for results, relevant in zip(results_per_query, relevant_per_query):
+    for results, relevant in zip(results_per_query, relevant_per_query, strict=True):
         rr = 0.0
         for rank, doc_id in enumerate(results, 1):
             if doc_id in relevant:
@@ -54,7 +53,7 @@ def ndcg_at_k(results_per_query: list[list[str]], relevant_per_query: list[set[s
     Measures ranking quality: rewards relevant docs at higher positions.
     """
     ndcg_scores = []
-    for results, relevant in zip(results_per_query, relevant_per_query):
+    for results, relevant in zip(results_per_query, relevant_per_query, strict=True):
         # DCG
         dcg = 0.0
         for i, doc_id in enumerate(results[:k]):
@@ -73,7 +72,7 @@ def ndcg_at_k(results_per_query: list[list[str]], relevant_per_query: list[set[s
 def recall_at_k(results_per_query: list[list[str]], relevant_per_query: list[set[str]], k: int) -> float:
     """Recall@K — fraction of relevant docs found in top K results."""
     recalls = []
-    for results, relevant in zip(results_per_query, relevant_per_query):
+    for results, relevant in zip(results_per_query, relevant_per_query, strict=True):
         found = sum(1 for doc_id in results[:k] if doc_id in relevant)
         recalls.append(found / len(relevant) if relevant else 0.0)
     return float(np.mean(recalls))
@@ -82,7 +81,7 @@ def recall_at_k(results_per_query: list[list[str]], relevant_per_query: list[set
 def precision_at_k(results_per_query: list[list[str]], relevant_per_query: list[set[str]], k: int) -> float:
     """Precision@K — fraction of top K results that are relevant."""
     precisions = []
-    for results, relevant in zip(results_per_query, relevant_per_query):
+    for results, relevant in zip(results_per_query, relevant_per_query, strict=True):
         found = sum(1 for doc_id in results[:k] if doc_id in relevant)
         precisions.append(found / k)
     return float(np.mean(precisions))
@@ -209,7 +208,7 @@ def main(args):
     # Show sample results for qualitative inspection
     if args.show_samples > 0:
         print(f"\n{'=' * 70}")
-        print(f"Sample results (hybrid, top 3):")
+        print("Sample results (hybrid, top 3):")
         print(f"{'=' * 70}")
         for eq in queries[: args.show_samples]:
             print(f"\nQuery: {eq.query}")

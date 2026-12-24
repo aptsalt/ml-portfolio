@@ -23,11 +23,10 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch.utils.data import Dataset
-
-from sentence_transformers import SentenceTransformer
-
 from retriever import Document, FeedbackStore
+from sentence_transformers import SentenceTransformer
+from sentence_transformers.util import batch_to_device
+from torch.utils.data import Dataset
 
 
 class RetrieverPreferenceDataset(Dataset):
@@ -213,10 +212,9 @@ def train_dpo_retriever(args):
             chosen_texts = [p["chosen"] for p in batch_pairs]
             rejected_texts = [p["rejected"] for p in batch_pairs]
 
-            # Encode with policy (trainable — use tokenize + forward for grad tracking)
+            # Encode with policy (trainable — use preprocess + forward for grad tracking)
             all_texts = queries + chosen_texts + rejected_texts
-            features = policy_encoder.tokenize(all_texts)
-            features = {k: v.to(device) for k, v in features.items()}
+            features = batch_to_device(policy_encoder.preprocess(all_texts), device)
             embeddings = policy_encoder(features)["sentence_embedding"]
             embeddings = F.normalize(embeddings, p=2, dim=-1)
 

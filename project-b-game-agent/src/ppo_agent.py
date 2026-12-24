@@ -11,11 +11,12 @@ Implements Proximal Policy Optimization (PPO) with:
 Reference: Schulman et al., 2017 — "Proximal Policy Optimization Algorithms"
 """
 
+from dataclasses import dataclass
+
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import numpy as np
-from dataclasses import dataclass
 
 
 @dataclass

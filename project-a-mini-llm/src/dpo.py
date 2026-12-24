@@ -19,14 +19,13 @@ import argparse
 import copy
 import math
 import time
-from pathlib import Path
 from contextlib import nullcontext
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
-from torch.utils.data import Dataset
-
 from model import GPT
+from torch.utils.data import Dataset
 
 
 class PreferenceDataset(Dataset):
@@ -374,7 +373,7 @@ def train_dpo(args):
         },
         ckpt_dir / "dpo_final.pt",
     )
-    print(f"\nDPO training complete.")
+    print("\nDPO training complete.")
     print(f"Final accuracy: {metrics['accuracy']:.2f}, margin: {metrics['reward_margin']:.3f}")
     print(f"Saved: {ckpt_dir / 'dpo_final.pt'}")
 

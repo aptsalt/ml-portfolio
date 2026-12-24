@@ -1,0 +1,26 @@
+[project]
+name = "ml-portfolio"
+version = "0.1.0"
+description = "From-scratch GPT + DPO, PPO, and hybrid retrieval in PyTorch"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Literal sample text reads better on one line.
+"project-a-mini-llm/src/dpo.py" = ["E501"]
+"project-c-research-assistant/src/dpo_retriever.py" = ["E501"]
+"project-c-research-assistant/src/evaluate.py" = ["E501"]
+"project-c-research-assistant/src/retriever.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+    "project-a-mini-llm/src",
+    "project-b-game-agent/src",
+    "project-c-research-assistant/src",
+]

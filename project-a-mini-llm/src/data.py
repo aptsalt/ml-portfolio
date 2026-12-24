@@ -10,10 +10,11 @@ Tokenizes, chunks into block_size sequences, and creates train/val splits.
 """
 
 import os
+from pathlib import Path
+
 import numpy as np
 import torch
 from torch.utils.data import Dataset
-from pathlib import Path
 
 
 class TextDataset(Dataset):
@@ -97,8 +98,8 @@ def prepare_tinystories(data_dir: str = "data", block_size: int = 512):
 
         # Truncate to actual size
         arr.flush()
-        final = np.memmap(str(output_path), dtype=np.uint16, mode="r+", shape=(idx,))
-        final.flush()
+        del arr  # release the mapping before shrinking the file
+        os.truncate(output_path, idx * np.dtype(np.uint16).itemsize)
 
         print(f"  Done: {idx:,} tokens saved to {output_path}")
         return idx
@@ -106,7 +107,7 @@ def prepare_tinystories(data_dir: str = "data", block_size: int = 512):
     n_train = tokenize("train", train_path)
     n_val = tokenize("validation", val_path)
 
-    print(f"\nDataset prepared:")
+    print("\nDataset prepared:")
     print(f"  Train: {n_train:,} tokens ({n_train * 2 / 1e6:.1f} MB)")
     print(f"  Val:   {n_val:,} tokens ({n_val * 2 / 1e6:.1f} MB)")
 
@@ -168,8 +169,8 @@ def prepare_openwebtext(data_dir: str = "data", block_size: int = 1024):
                 print(f"  {i+1}/{n_samples} ({idx:,} tokens)")
 
         arr.flush()
-        final = np.memmap(str(output_path), dtype=np.uint16, mode="r+", shape=(idx,))
-        final.flush()
+        del arr  # release the mapping before shrinking the file
+        os.truncate(output_path, idx * np.dtype(np.uint16).itemsize)
 
         print(f"  Done: {idx:,} tokens saved to {output_path}")
         return idx
@@ -177,7 +178,7 @@ def prepare_openwebtext(data_dir: str = "data", block_size: int = 1024):
     n_train = tokenize(split["train"], train_path, "train")
     n_val = tokenize(split["test"], val_path, "val")
 
-    print(f"\nDataset prepared:")
+    print("\nDataset prepared:")
     print(f"  Train: {n_train:,} tokens ({n_train * 2 / 1e9:.1f} GB)")
     print(f"  Val:   {n_val:,} tokens ({n_val * 2 / 1e6:.1f} MB)")
 

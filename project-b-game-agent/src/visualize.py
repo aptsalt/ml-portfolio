@@ -15,19 +15,14 @@ Usage:
 """
 
 import argparse
-import time
 from pathlib import Path
 
-import torch
-import numpy as np
 import gymnasium as gym
-import minigrid  # noqa: F401
-import matplotlib.pyplot as plt
 import matplotlib.animation as animation
-from matplotlib import patches
-
+import matplotlib.pyplot as plt
+import minigrid  # noqa: F401
+import torch
 from ppo_agent import ActorCritic
-
 
 ACTION_NAMES = ["left", "right", "forward", "pickup", "drop", "toggle", "done"]
 
@@ -36,7 +31,6 @@ def load_agent(checkpoint_path: str, device: str = "cpu"):
     """Load trained agent from checkpoint."""
     ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
     env_id = ckpt["env"]
-    config = ckpt["config"]
 
     # Create env to get obs/action shapes
     env = gym.make(env_id, render_mode="rgb_array")
@@ -64,7 +58,7 @@ def run_episode(model, env, device="cpu", max_steps=200):
     rewards = []
     total_reward = 0
 
-    for step in range(max_steps):
+    for step in range(max_steps):  # noqa: B007 (read after the loop)
         obs_tensor = torch.from_numpy(obs).float().unsqueeze(0).to(device)
         with torch.no_grad():
             dist, value = model(obs_tensor)

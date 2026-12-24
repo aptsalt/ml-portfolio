@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from visualize import load_agent, save_gif, run_episode
+from visualize import load_agent, run_episode, save_gif
 
 
 def find_best_checkpoints(checkpoint_dir: str) -> dict[str, Path]:

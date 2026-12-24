@@ -16,20 +16,16 @@ Usage:
     python train.py --config gpt2-small --dataset openwebtext --device cuda
 """
 
-import os
+import argparse
+import math
 import sys
 import time
-import math
-import argparse
-from pathlib import Path
 from contextlib import nullcontext
+from pathlib import Path
 
 import torch
-import torch.nn as nn
-from torch.utils.data import DataLoader
-
-from model import GPT, GPTConfig
 from data import TextDataset, prepare_tinystories
+from model import GPT, GPTConfig
 
 
 def get_lr(step: int, warmup_steps: int, max_steps: int, max_lr: float, min_lr: float) -> float:
@@ -56,15 +52,12 @@ def train(args):
     print(f"Device: {device}")
 
     # Mixed precision context
-    dtype = torch.float32
     ctx = nullcontext()
     if device == "cuda" and args.fp16:
-        dtype = torch.float16
         ctx = torch.amp.autocast(device_type="cuda", dtype=torch.float16)
         print("Using mixed precision (FP16)")
     elif device == "mps":
         # MPS supports float32 best; float16 has limited op support
-        dtype = torch.float32
         print("Using float32 (MPS)")
 
     # Model config
@@ -80,7 +73,10 @@ def train(args):
     if args.dataset in ("tinystories", "openwebtext") and config.vocab_size != 50257:
         print(f"Overriding vocab_size {config.vocab_size} -> 50257 (tiktoken GPT-2)")
         config.vocab_size = 50257
-    print(f"Config: {args.config} | {config.n_layer}L {config.n_head}H {config.n_embd}E | block_size={config.block_size}")
+    print(
+        f"Config: {args.config} | {config.n_layer}L {config.n_head}H {config.n_embd}E"
+        f" | block_size={config.block_size}"
+    )
 
     # Data
     data_dir = Path(args.data_dir)
@@ -170,7 +166,7 @@ def train(args):
         optimizer.zero_grad(set_to_none=True)
         accum_loss = 0.0
 
-        for micro_step in range(args.grad_accum):
+        for _ in range(args.grad_accum):
             # Random sample from dataset
             idx = torch.randint(0, len(train_ds), (args.batch_size,))
             batch = [train_ds[i] for i in idx]
@@ -267,7 +263,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train GPT model")
 
     # Model
-    parser.add_argument("--config", type=str, default="tiny", choices=["tiny", "small-16gb", "gpt2-small", "gpt2-medium"])
+    parser.add_argument(
+        "--config", type=str, default="tiny", choices=["tiny", "small-16gb", "gpt2-small", "gpt2-medium"]
+    )
     parser.add_argument("--block_size", type=int, default=None)
 
     # Data

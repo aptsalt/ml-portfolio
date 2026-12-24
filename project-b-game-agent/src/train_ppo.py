@@ -21,14 +21,14 @@ Usage:
 import argparse
 import time
 from collections import deque
+from pathlib import Path
 
+import gymnasium as gym
+import minigrid  # noqa: F401 — registers MiniGrid envs
 import numpy as np
 import torch
 import torch.nn.functional as F
-import gymnasium as gym
-import minigrid  # noqa: F401 — registers MiniGrid envs
-
-from ppo_agent import ActorCritic, RolloutBuffer, PPOConfig
+from ppo_agent import ActorCritic, PPOConfig, RolloutBuffer
 
 
 def make_env(env_id: str, seed: int):
@@ -53,6 +53,7 @@ def train(args):
     )
 
     device = "cpu"  # RL training is CPU-bound
+    Path("project-b-game-agent/checkpoints").mkdir(parents=True, exist_ok=True)
     print(f"Device: {device}")
     print(f"Environment: {args.env}")
 
@@ -102,7 +103,7 @@ def train(args):
 
         # Collect rollout
         buffer.reset()
-        for step in range(config.n_steps):
+        for _ in range(config.n_steps):
             global_step += config.n_envs
 
             with torch.no_grad():
@@ -145,7 +146,7 @@ def train(args):
         total_entropy = 0
         n_batches = 0
 
-        for epoch in range(config.n_epochs):
+        for _ in range(config.n_epochs):
             for batch in buffer.get_batches(config.batch_size):
                 _, new_log_prob, entropy, new_value = model.get_action_and_value(
                     batch["obs"], action=batch["actions"]
