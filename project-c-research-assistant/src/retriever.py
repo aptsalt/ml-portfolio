@@ -48,7 +48,7 @@ class HybridRetriever:
         # Dense encoder
         print(f"Loading embedding model: {model_name}")
         self.encoder = SentenceTransformer(model_name)
-        self.embed_dim = self.encoder.get_sentence_embedding_dimension()
+        self.embed_dim = self.encoder.get_embedding_dimension()
 
         # Storage
         self.documents: list[Document] = []
