@@ -134,7 +134,7 @@ def prepare_openwebtext(data_dir: str = "data", block_size: int = 1024):
         return str(train_path), str(val_path)
 
     print("Downloading OpenWebText (this will take a while)...")
-    ds = load_dataset("Skylion007/openwebtext", trust_remote_code=True)
+    ds = load_dataset("Skylion007/openwebtext")  # parquet on the Hub, no loading script
 
     # Split: 99% train, 1% val
     split = ds["train"].train_test_split(test_size=0.01, seed=42)
