@@ -21,6 +21,7 @@ Usage:
 import argparse
 import time
 from collections import deque
+from pathlib import Path
 
 import gymnasium as gym
 import minigrid  # noqa: F401 — registers MiniGrid envs
@@ -52,6 +53,7 @@ def train(args):
     )
 
     device = "cpu"  # RL training is CPU-bound
+    Path("project-b-game-agent/checkpoints").mkdir(parents=True, exist_ok=True)
     print(f"Device: {device}")
     print(f"Environment: {args.env}")
 

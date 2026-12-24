@@ -9,6 +9,7 @@ Supports:
 Tokenizes, chunks into block_size sequences, and creates train/val splits.
 """
 
+import os
 from pathlib import Path
 
 import numpy as np
@@ -97,8 +98,8 @@ def prepare_tinystories(data_dir: str = "data", block_size: int = 512):
 
         # Truncate to actual size
         arr.flush()
-        final = np.memmap(str(output_path), dtype=np.uint16, mode="r+", shape=(idx,))
-        final.flush()
+        del arr  # release the mapping before shrinking the file
+        os.truncate(output_path, idx * np.dtype(np.uint16).itemsize)
 
         print(f"  Done: {idx:,} tokens saved to {output_path}")
         return idx
@@ -168,8 +169,8 @@ def prepare_openwebtext(data_dir: str = "data", block_size: int = 1024):
                 print(f"  {i+1}/{n_samples} ({idx:,} tokens)")
 
         arr.flush()
-        final = np.memmap(str(output_path), dtype=np.uint16, mode="r+", shape=(idx,))
-        final.flush()
+        del arr  # release the mapping before shrinking the file
+        os.truncate(output_path, idx * np.dtype(np.uint16).itemsize)
 
         print(f"  Done: {idx:,} tokens saved to {output_path}")
         return idx
