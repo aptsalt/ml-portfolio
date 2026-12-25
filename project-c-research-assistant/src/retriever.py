@@ -10,6 +10,7 @@ Reference: Cormack et al., 2009 — "Reciprocal Rank Fusion"
 """
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +18,11 @@ import faiss
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
+
+
+def tokenize(text: str) -> list[str]:
+    """Lower-cased word tokens for BM25, so "cells." and "cells" are the same term."""
+    return re.findall(r"\w+", text.lower())
 
 
 @dataclass
@@ -60,7 +66,7 @@ class HybridRetriever:
         self.documents.extend(documents)
 
         # BM25: tokenize all documents
-        tokenized = [doc.text.lower().split() for doc in self.documents]
+        tokenized = [tokenize(doc.text) for doc in self.documents]
         self.bm25 = BM25Okapi(tokenized)
 
         # Dense: encode and build FAISS index
@@ -74,7 +80,7 @@ class HybridRetriever:
 
     def _bm25_search(self, query: str, top_k: int) -> list[tuple[int, float]]:
         """BM25 keyword search."""
-        tokens = query.lower().split()
+        tokens = tokenize(query)
         scores = self.bm25.get_scores(tokens)
         top_indices = np.argsort(scores)[::-1][:top_k]
         return [(int(idx), float(scores[idx])) for idx in top_indices]
@@ -159,7 +165,7 @@ class HybridRetriever:
         self.documents = [Document(**d) for d in docs_data]
 
         # Rebuild BM25
-        tokenized = [doc.text.lower().split() for doc in self.documents]
+        tokenized = [tokenize(doc.text) for doc in self.documents]
         self.bm25 = BM25Okapi(tokenized)
 
         # Load FAISS

@@ -1,0 +1,83 @@
+{
+  "env": "MiniGrid-Empty-5x5-v0",
+  "total_timesteps": 51200,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "eval_episodes": 200,
+  "torch": "2.16.0+cpu",
+  "device": "cpu",
+  "random": {
+    "success_rate": 0.36,
+    "mean_return": 0.1761,
+    "mean_length": 84.4
+  },
+  "ppo_sampled": {
+    "per_seed": [
+      {
+        "success_rate": 1.0,
+        "mean_return": 0.9546,
+        "mean_length": 5.0
+      },
+      {
+        "success_rate": 1.0,
+        "mean_return": 0.955,
+        "mean_length": 5.0
+      },
+      {
+        "success_rate": 1.0,
+        "mean_return": 0.955,
+        "mean_length": 5.0
+      }
+    ],
+    "summary": {
+      "success_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "mean_return": {
+        "mean": 0.9549,
+        "std": 0.0002
+      },
+      "mean_length": {
+        "mean": 5.0,
+        "std": 0.0
+      }
+    }
+  },
+  "ppo_greedy": {
+    "per_seed": [
+      {
+        "success_rate": 1.0,
+        "mean_return": 0.955,
+        "mean_length": 5.0
+      },
+      {
+        "success_rate": 1.0,
+        "mean_return": 0.955,
+        "mean_length": 5.0
+      },
+      {
+        "success_rate": 1.0,
+        "mean_return": 0.955,
+        "mean_length": 5.0
+      }
+    ],
+    "summary": {
+      "success_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "mean_return": {
+        "mean": 0.955,
+        "std": 0.0
+      },
+      "mean_length": {
+        "mean": 5.0,
+        "std": 0.0
+      }
+    }
+  }
+}
