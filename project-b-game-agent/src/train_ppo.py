@@ -53,13 +53,20 @@ def train(args):
     )
 
     device = "cpu"  # RL training is CPU-bound
-    Path("project-b-game-agent/checkpoints").mkdir(parents=True, exist_ok=True)
+    # --seed covers weights, action sampling, minibatch order and environment resets.
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    checkpoint_dir = Path(args.checkpoint_dir)
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
     print(f"Device: {device}")
     print(f"Environment: {args.env}")
 
     # Create vectorized environments
     envs = gym.vector.SyncVectorEnv(
-        [make_env(args.env, seed=args.seed + i) for i in range(config.n_envs)]
+        [make_env(args.env, seed=args.seed + i) for i in range(config.n_envs)],
+        # The default (next-step) autoreset ignores the action on the step after an episode
+        # ends, which would put a meaningless transition into the rollout buffer.
+        autoreset_mode=gym.vector.AutoresetMode.SAME_STEP,
     )
 
     obs_shape = envs.single_observation_space.shape  # (7, 7, 3) for partial obs
@@ -83,7 +90,7 @@ def train(args):
     print(f"Rollout: {config.n_steps} steps x {config.n_envs} envs = {config.n_steps * config.n_envs} steps/rollout")
     print("-" * 60)
 
-    obs, _ = envs.reset()
+    obs, _ = envs.reset(seed=args.seed)
     obs = torch.from_numpy(obs).float().to(device)
 
     ep_returns = deque(maxlen=100)
@@ -202,7 +209,7 @@ def train(args):
 
         # Save checkpoint
         if update % args.save_interval == 0:
-            ckpt_path = f"project-b-game-agent/checkpoints/{args.env}_step{global_step}.pt"
+            ckpt_path = checkpoint_dir / f"{args.env}_step{global_step}.pt"
             torch.save(
                 {
                     "model": model.state_dict(),
@@ -216,7 +223,7 @@ def train(args):
             print(f"  Saved: {ckpt_path}")
 
     # Final save
-    final_path = f"project-b-game-agent/checkpoints/{args.env}_final.pt"
+    final_path = checkpoint_dir / f"{args.env}_final.pt"
     torch.save(
         {
             "model": model.state_dict(),
@@ -235,6 +242,7 @@ def train(args):
     print(f"Saved: {final_path}")
 
     envs.close()
+    return model
 
 
 if __name__ == "__main__":
@@ -248,5 +256,6 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--log_interval", type=int, default=5)
     parser.add_argument("--save_interval", type=int, default=50)
+    parser.add_argument("--checkpoint_dir", type=str, default="project-b-game-agent/checkpoints")
     args = parser.parse_args()
     train(args)
