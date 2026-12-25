@@ -1,0 +1,460 @@
+{
+  "command": "python project-a-mini-llm/src/shakespeare.py",
+  "data": {
+    "name": "Tiny Shakespeare",
+    "url": "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+    "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+    "characters": 1115394,
+    "vocab_size": 65,
+    "split": {
+      "train": 1003854,
+      "validation": 55770,
+      "test": 55770
+    }
+  },
+  "model": {
+    "n_layer": 4,
+    "n_head": 4,
+    "n_embd": 128,
+    "dropout": 0.0
+  },
+  "training": {
+    "steps": 3500,
+    "tokens_per_step": 1024,
+    "max_lr": 0.002,
+    "min_lr": 0.0002,
+    "warmup": 100,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "eval_every": 250
+  },
+  "environment": {
+    "device": "cpu",
+    "machine": "aarch64",
+    "torch": "2.16.0+cpu",
+    "threads_per_run": 1,
+    "parallel_runs": 4,
+    "wall_seconds": 1535
+  },
+  "baselines": {
+    "unigram": {
+      "add_k": 0.01,
+      "val_bits_per_char": 4.807987991826357,
+      "test_bits_per_char": 4.850294166481941,
+      "test_perplexity": 28.845895901377325
+    },
+    "bigram": {
+      "add_k": 0.1,
+      "val_bits_per_char": 3.5677872358329887,
+      "test_bits_per_char": 3.5990555897243603,
+      "test_perplexity": 12.117797439303274
+    }
+  },
+  "runs": [
+    {
+      "block_size": 64,
+      "seed": 0,
+      "parameters": 804096,
+      "batch_size": 16,
+      "val_bits_per_char": 2.2601282364745914,
+      "test_bits_per_char": 2.4190027136539385,
+      "test_perplexity": 5.3480120410162355,
+      "history": [
+        {
+          "step": 1,
+          "train_bits_per_char": 6.086588465682212,
+          "val_subset_bits_per_char": 6.044423135204876,
+          "seconds": 3.7
+        },
+        {
+          "step": 250,
+          "train_bits_per_char": 3.837243473728768,
+          "val_subset_bits_per_char": 3.469102294494015,
+          "seconds": 133.6
+        },
+        {
+          "step": 500,
+          "train_bits_per_char": 3.2779971829884853,
+          "val_subset_bits_per_char": 3.109054207155613,
+          "seconds": 217.3
+        },
+        {
+          "step": 750,
+          "train_bits_per_char": 2.978618999196941,
+          "val_subset_bits_per_char": 2.9558548134894367,
+          "seconds": 289.3
+        },
+        {
+          "step": 1000,
+          "train_bits_per_char": 2.7918807039949836,
+          "val_subset_bits_per_char": 2.7955456570365924,
+          "seconds": 362.4
+        },
+        {
+          "step": 1250,
+          "train_bits_per_char": 2.662745314082239,
+          "val_subset_bits_per_char": 2.71204636021619,
+          "seconds": 432.2
+        },
+        {
+          "step": 1500,
+          "train_bits_per_char": 2.543858810609996,
+          "val_subset_bits_per_char": 2.6260228740290743,
+          "seconds": 507.2
+        },
+        {
+          "step": 1750,
+          "train_bits_per_char": 2.451963035283271,
+          "val_subset_bits_per_char": 2.5491799937276665,
+          "seconds": 618.3
+        },
+        {
+          "step": 2000,
+          "train_bits_per_char": 2.376708487683225,
+          "val_subset_bits_per_char": 2.4903256387932537,
+          "seconds": 768.4
+        },
+        {
+          "step": 2250,
+          "train_bits_per_char": 2.3195428420924546,
+          "val_subset_bits_per_char": 2.451078853901059,
+          "seconds": 890.2
+        },
+        {
+          "step": 2500,
+          "train_bits_per_char": 2.2710478318638168,
+          "val_subset_bits_per_char": 2.3697226328930583,
+          "seconds": 978.0
+        },
+        {
+          "step": 2750,
+          "train_bits_per_char": 2.2187832997021926,
+          "val_subset_bits_per_char": 2.3315055081315794,
+          "seconds": 1092.4
+        },
+        {
+          "step": 3000,
+          "train_bits_per_char": 2.177717780390928,
+          "val_subset_bits_per_char": 2.3011894383333886,
+          "seconds": 1219.4
+        },
+        {
+          "step": 3250,
+          "train_bits_per_char": 2.1466673419218303,
+          "val_subset_bits_per_char": 2.282104179601841,
+          "seconds": 1329.7
+        },
+        {
+          "step": 3500,
+          "train_bits_per_char": 2.1378943060255824,
+          "val_subset_bits_per_char": 2.2684092011136356,
+          "seconds": 1466.6
+        }
+      ],
+      "sample": "thou makes the self ill canners\nAnd in the strengerous of his trance? he hath blood\nFor make him; that's your wakes a heat is\nAnd trunkness father well you for me I see\nThank the hands up the carrence of prayers.\n\nFirst Woern the marry:\nThe dear of with the mean of his pointer then.\n\nELBOW:\nThe wiseral.\n\nLUCIO:\nI the love the title of his father\nThor of hear is maidsture gouness will warlike,\nThat"
+    },
+    {
+      "block_size": 64,
+      "seed": 1,
+      "parameters": 804096,
+      "batch_size": 16,
+      "val_bits_per_char": 2.2636666075334424,
+      "test_bits_per_char": 2.415050208371809,
+      "test_perplexity": 5.333380316324043,
+      "history": [
+        {
+          "step": 1,
+          "train_bits_per_char": 6.077126668162344,
+          "val_subset_bits_per_char": 6.0213974099767595,
+          "seconds": 4.2
+        },
+        {
+          "step": 250,
+          "train_bits_per_char": 3.8316345047670266,
+          "val_subset_bits_per_char": 3.4967746469831424,
+          "seconds": 148.2
+        },
+        {
+          "step": 500,
+          "train_bits_per_char": 3.2971805351206402,
+          "val_subset_bits_per_char": 3.1530597519971817,
+          "seconds": 241.0
+        },
+        {
+          "step": 750,
+          "train_bits_per_char": 3.0065306132620186,
+          "val_subset_bits_per_char": 2.96582189603754,
+          "seconds": 311.5
+        },
+        {
+          "step": 1000,
+          "train_bits_per_char": 2.8044605504146474,
+          "val_subset_bits_per_char": 2.863163903893672,
+          "seconds": 385.7
+        },
+        {
+          "step": 1250,
+          "train_bits_per_char": 2.6629424632983683,
+          "val_subset_bits_per_char": 2.707899514538586,
+          "seconds": 447.3
+        },
+        {
+          "step": 1500,
+          "train_bits_per_char": 2.5599624302011064,
+          "val_subset_bits_per_char": 2.636336501618666,
+          "seconds": 521.4
+        },
+        {
+          "step": 1750,
+          "train_bits_per_char": 2.464643102184968,
+          "val_subset_bits_per_char": 2.5603375401850417,
+          "seconds": 627.0
+        },
+        {
+          "step": 2000,
+          "train_bits_per_char": 2.3959608227445717,
+          "val_subset_bits_per_char": 2.488886487970834,
+          "seconds": 777.6
+        },
+        {
+          "step": 2250,
+          "train_bits_per_char": 2.3300106122285698,
+          "val_subset_bits_per_char": 2.4276513772005273,
+          "seconds": 891.5
+        },
+        {
+          "step": 2500,
+          "train_bits_per_char": 2.2684038902893766,
+          "val_subset_bits_per_char": 2.379786885638899,
+          "seconds": 985.1
+        },
+        {
+          "step": 2750,
+          "train_bits_per_char": 2.2138090764481646,
+          "val_subset_bits_per_char": 2.346653912002226,
+          "seconds": 1095.4
+        },
+        {
+          "step": 3000,
+          "train_bits_per_char": 2.187379132132315,
+          "val_subset_bits_per_char": 2.3084137415655315,
+          "seconds": 1219.0
+        },
+        {
+          "step": 3250,
+          "train_bits_per_char": 2.149986564431785,
+          "val_subset_bits_per_char": 2.28205413265044,
+          "seconds": 1323.6
+        },
+        {
+          "step": 3500,
+          "train_bits_per_char": 2.139770759198143,
+          "val_subset_bits_per_char": 2.2681015241512417,
+          "seconds": 1424.1
+        }
+      ]
+    },
+    {
+      "block_size": 16,
+      "seed": 0,
+      "parameters": 797952,
+      "batch_size": 64,
+      "val_bits_per_char": 2.267888437646823,
+      "test_bits_per_char": 2.4315017247880437,
+      "test_perplexity": 5.394546657524755,
+      "history": [
+        {
+          "step": 1,
+          "train_bits_per_char": 6.048310631044979,
+          "val_subset_bits_per_char": 5.978705124657179,
+          "seconds": 1.9
+        },
+        {
+          "step": 250,
+          "train_bits_per_char": 3.6846203283097623,
+          "val_subset_bits_per_char": 3.123444339518606,
+          "seconds": 135.5
+        },
+        {
+          "step": 500,
+          "train_bits_per_char": 3.040646577817269,
+          "val_subset_bits_per_char": 2.924651657178096,
+          "seconds": 212.7
+        },
+        {
+          "step": 750,
+          "train_bits_per_char": 2.841671404685928,
+          "val_subset_bits_per_char": 2.784472726043441,
+          "seconds": 285.1
+        },
+        {
+          "step": 1000,
+          "train_bits_per_char": 2.7080513387589757,
+          "val_subset_bits_per_char": 2.7185698341460673,
+          "seconds": 339.3
+        },
+        {
+          "step": 1250,
+          "train_bits_per_char": 2.618415160930265,
+          "val_subset_bits_per_char": 2.658952736155078,
+          "seconds": 401.4
+        },
+        {
+          "step": 1500,
+          "train_bits_per_char": 2.5478952963964026,
+          "val_subset_bits_per_char": 2.586359375173839,
+          "seconds": 454.1
+        },
+        {
+          "step": 1750,
+          "train_bits_per_char": 2.4945257880857357,
+          "val_subset_bits_per_char": 2.4943909646943485,
+          "seconds": 520.4
+        },
+        {
+          "step": 2000,
+          "train_bits_per_char": 2.432702090770422,
+          "val_subset_bits_per_char": 2.4479867778211966,
+          "seconds": 616.4
+        },
+        {
+          "step": 2250,
+          "train_bits_per_char": 2.398469596274392,
+          "val_subset_bits_per_char": 2.4143290851167416,
+          "seconds": 750.9
+        },
+        {
+          "step": 2500,
+          "train_bits_per_char": 2.3506933022316407,
+          "val_subset_bits_per_char": 2.380884134951404,
+          "seconds": 868.0
+        },
+        {
+          "step": 2750,
+          "train_bits_per_char": 2.3113363411257195,
+          "val_subset_bits_per_char": 2.3390840956244996,
+          "seconds": 942.5
+        },
+        {
+          "step": 3000,
+          "train_bits_per_char": 2.2807528954036775,
+          "val_subset_bits_per_char": 2.311757772228908,
+          "seconds": 1022.6
+        },
+        {
+          "step": 3250,
+          "train_bits_per_char": 2.26662082988761,
+          "val_subset_bits_per_char": 2.298757603650188,
+          "seconds": 1134.2
+        },
+        {
+          "step": 3500,
+          "train_bits_per_char": 2.2498352949582454,
+          "val_subset_bits_per_char": 2.2823540703935445,
+          "seconds": 1240.4
+        }
+      ]
+    },
+    {
+      "block_size": 16,
+      "seed": 1,
+      "parameters": 797952,
+      "batch_size": 64,
+      "val_bits_per_char": 2.254513174906571,
+      "test_bits_per_char": 2.3987271629957694,
+      "test_perplexity": 5.273377082626249,
+      "history": [
+        {
+          "step": 1,
+          "train_bits_per_char": 6.054961544119145,
+          "val_subset_bits_per_char": 5.992917770924482,
+          "seconds": 0.9
+        },
+        {
+          "step": 250,
+          "train_bits_per_char": 3.6808801642738986,
+          "val_subset_bits_per_char": 3.183289830469941,
+          "seconds": 135.9
+        },
+        {
+          "step": 500,
+          "train_bits_per_char": 3.0303759582731438,
+          "val_subset_bits_per_char": 2.9009500401320887,
+          "seconds": 211.0
+        },
+        {
+          "step": 750,
+          "train_bits_per_char": 2.825582110561704,
+          "val_subset_bits_per_char": 2.7681911284862593,
+          "seconds": 279.0
+        },
+        {
+          "step": 1000,
+          "train_bits_per_char": 2.6976744270573114,
+          "val_subset_bits_per_char": 2.6831666895180053,
+          "seconds": 344.4
+        },
+        {
+          "step": 1250,
+          "train_bits_per_char": 2.6037672685373954,
+          "val_subset_bits_per_char": 2.6348493676366553,
+          "seconds": 403.0
+        },
+        {
+          "step": 1500,
+          "train_bits_per_char": 2.5326271011059847,
+          "val_subset_bits_per_char": 2.5515201616579564,
+          "seconds": 460.8
+        },
+        {
+          "step": 1750,
+          "train_bits_per_char": 2.4791149235553984,
+          "val_subset_bits_per_char": 2.476181613603645,
+          "seconds": 529.4
+        },
+        {
+          "step": 2000,
+          "train_bits_per_char": 2.428031623274348,
+          "val_subset_bits_per_char": 2.4314396390510824,
+          "seconds": 636.4
+        },
+        {
+          "step": 2250,
+          "train_bits_per_char": 2.3843794725113563,
+          "val_subset_bits_per_char": 2.402304918081668,
+          "seconds": 770.5
+        },
+        {
+          "step": 2500,
+          "train_bits_per_char": 2.336276668718011,
+          "val_subset_bits_per_char": 2.3664652814857168,
+          "seconds": 873.1
+        },
+        {
+          "step": 2750,
+          "train_bits_per_char": 2.3094570371687384,
+          "val_subset_bits_per_char": 2.3225402245247517,
+          "seconds": 948.5
+        },
+        {
+          "step": 3000,
+          "train_bits_per_char": 2.2808984477607557,
+          "val_subset_bits_per_char": 2.301437265333282,
+          "seconds": 1033.0
+        },
+        {
+          "step": 3250,
+          "train_bits_per_char": 2.2543879543384784,
+          "val_subset_bits_per_char": 2.278644232631783,
+          "seconds": 1135.4
+        },
+        {
+          "step": 3500,
+          "train_bits_per_char": 2.246861599352486,
+          "val_subset_bits_per_char": 2.2685786040247353,
+          "seconds": 1238.8
+        }
+      ]
+    }
+  ]
+}

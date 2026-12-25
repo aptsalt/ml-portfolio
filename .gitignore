@@ -52,3 +52,7 @@ wandb/
 # Tool caches
 .ruff_cache/
 .pytest_cache/
+
+# Downloaded corpus; the small trained checkpoint is committed
+project-a-mini-llm/data/tinyshakespeare.txt
+!project-a-mini-llm/results/shakespeare_gpt.pt
