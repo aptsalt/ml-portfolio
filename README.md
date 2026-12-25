@@ -2,7 +2,15 @@
 
 [![CI](https://github.com/aptsalt/ml-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/aptsalt/ml-portfolio/actions/workflows/ci.yml)
 
-Three learning projects: a GPT with SFT and DPO, a PPO agent for MiniGrid, and hybrid retrieval with feedback-driven fine-tuning. The model, training loops, DPO loss, PPO and rank fusion are written directly in PyTorch and Python. Tokenization for GPT training uses `tiktoken`, datasets come from Hugging Face `datasets`, and retrieval builds on `sentence-transformers`, FAISS and `rank-bm25`.
+Three learning projects: a GPT with SFT and DPO, a PPO agent for MiniGrid, and hybrid retrieval with encoder fine-tuning. The model, training loops, DPO loss, PPO and rank fusion are written directly in PyTorch and Python. Tokenization for GPT training uses `tiktoken`, datasets come from Hugging Face `datasets`, and retrieval builds on `sentence-transformers`, FAISS and `rank-bm25`.
+
+## Measured results
+
+All run on CPU. The JSON files linked below are the source of every number.
+
+- **Retrieval, BEIR SciFact, 300 held-out queries:** fine-tuning MiniLM on 657 training queries raises NDCG@10 from 0.645 to **0.703** (+0.058, 95% interval 0.036 to 0.081) and Recall@10 from 0.783 to **0.860**. [Details](#project-c-hybrid-retrieval-and-encoder-fine-tuning)
+- **PPO, MiniGrid, 3 seeds, 200 evaluation episodes each:** DoorKey-5x5 is solved in every episode, against 6.5% for random actions. [Details](#project-b-ppo-game-agent)
+- **Mini LLM:** the code is tested but no trained checkpoint or loss curve is committed, so there is no result to report.
 
 ## Projects
 
@@ -43,6 +51,21 @@ python project-a-mini-llm/src/generate.py --checkpoint checkpoints/dpo_final.pt 
 - GRU instruction encoder for language-conditioned policies (implemented in `ActorCritic`, not used by `train_ppo.py`)
 - Trains on CPU
 
+**Evaluation.** Three training seeds per environment, then 200 episodes per policy on reset seeds never passed to the environment in training. Actions are sampled from the policy; taking the most likely action gives nearly the same figures.
+
+| Environment (steps) | Policy | Success | Mean return | Mean episode length |
+|---|---|---|---|---|
+| Empty-5x5 (51,200) | random | 36.0% | 0.176 | 84.4 |
+| Empty-5x5 (51,200) | PPO | 100% | 0.955 ± 0.000 | 5.0 |
+| DoorKey-5x5 (204,800) | random | 6.5% | 0.028 | 244.1 |
+| DoorKey-5x5 (204,800) | PPO | 100% | 0.958 ± 0.002 | 11.6 |
+
+± is the standard deviation across seeds. Sources: [Empty-5x5](project-b-game-agent/results/MiniGrid-Empty-5x5-v0.json), [DoorKey-5x5](project-b-game-agent/results/MiniGrid-DoorKey-5x5-v0.json). These grids are small and have few distinct layouts, so this shows that the implementation learns, not that the policy generalises.
+
+```bash
+python project-b-game-agent/src/benchmark_ppo.py --env MiniGrid-DoorKey-5x5-v0 --total_timesteps 204800
+```
+
 Recorded runs of trained agents (checkpoints and training logs are not committed):
 
 ![DoorKey-6x6 Agent](project-b-game-agent/demos/doorkey_6x6_trained.gif)
@@ -67,29 +90,55 @@ python project-b-game-agent/src/train_ppo.py --env MiniGrid-DoorKey-6x6-v0 --tot
 python project-b-game-agent/src/visualize.py --checkpoint project-b-game-agent/checkpoints/MiniGrid-DoorKey-6x6-v0_final.pt --mode gif
 ```
 
-### Project C: Hybrid Retrieval with Feedback Learning
-**Skills:** RAG, Hybrid Retrieval, BM25, FAISS, Sentence Transformers, DPO, Evaluation
+### Project C: Hybrid Retrieval and Encoder Fine-tuning
+**Skills:** Hybrid Retrieval, BM25, FAISS, Sentence Transformers, Contrastive Fine-tuning, Evaluation
 
-- Hybrid retriever: BM25 + dense vectors + Reciprocal Rank Fusion
-- Feedback collection system for DPO preference pair generation
-- FAISS flat (exact) inner-product index
-- Evaluation pipeline: MRR, NDCG@K, Recall@K, Precision@K
-- DPO-style fine-tuning of the dense encoder on preference feedback
+- Hybrid retriever: BM25 + dense vectors + Reciprocal Rank Fusion, FAISS flat (exact) inner-product index
+- Metrics: MRR, NDCG@K, Recall@K, Precision@K
+- Held-out benchmark with a fine-tuned encoder, paired bootstrap intervals and error analysis
+- A separate script fine-tunes the encoder on preference feedback with a DPO-style loss
 - Retrieval only: there is no answer-generation step
 
-**Evaluation on the built-in toy set** (12 documents, 10 queries; from [`eval_results.json`](project-c-research-assistant/data/eval_results.json), too small to generalise from):
+**BEIR SciFact**: 5,183 abstracts. The 807 training queries are split into 657 to fit and 150 to choose the epoch; the 300 test queries are used only for the report. Full output, including per-split metrics, is in [`results/scifact.json`](project-c-research-assistant/results/scifact.json).
 
-| Metric | BM25 | Dense | Hybrid |
-|--------|------|-------|--------|
-| MRR | 0.733 | 0.825 | **0.883** |
-| NDCG@5 | 0.766 | 0.869 | **0.897** |
-| Recall@3 | 0.800 | 0.900 | **1.000** |
+| System (test) | NDCG@10 | Recall@10 | Recall@100 | MRR@10 |
+|---|---|---|---|---|
+| BM25, whitespace split (previous code) | 0.560 | 0.686 | 0.793 | 0.524 |
+| BM25, word tokens | 0.652 | 0.774 | 0.873 | 0.619 |
+| Dense, MiniLM | 0.645 | 0.783 | 0.925 | 0.605 |
+| Hybrid RRF | 0.687 | 0.813 | 0.957 | 0.653 |
+| Dense, MiniLM fine-tuned | 0.703 | 0.860 | 0.955 | 0.658 |
+| Hybrid RRF, fine-tuned | 0.713 | 0.829 | 0.969 | 0.682 |
+
+What the numbers say:
+
+- **The tokenizer mattered more than fusion.** Splitting on whitespace left punctuation on words and cost BM25 0.09 NDCG@10 (0.57 to 0.62 on dev as well). The retriever now uses word tokens.
+- **BM25 and the untrained encoder are tied** (difference 0.007, interval -0.031 to 0.044). Fusing them beats the encoder alone by 0.042 (0.013 to 0.071).
+- **Fine-tuning is the clearest gain.** Against the untrained encoder, 60 test queries improve, 28 get worse and 212 are unchanged; queries with nothing relevant in the top 10 fall from 62 to 38. The largest regressions and gains are listed in the results file.
+- **Fusion after fine-tuning is not a clear win.** It is slightly ahead of the fine-tuned encoder on test but behind it on dev (0.682 against 0.700 NDCG@10), and behind on Recall@10.
+
+Limits: one fine-tuning seed, one dataset, abstracts indexed whole, and the best epoch was the last one tried.
 
 ```bash
-python project-c-research-assistant/src/retriever.py       # Test retrieval
-python project-c-research-assistant/src/evaluate.py        # Evaluate BM25 vs Dense vs Hybrid
-python project-c-research-assistant/src/dpo_retriever.py   # DPO fine-tune retriever
+python project-c-research-assistant/src/benchmark_scifact.py   # fine-tunes on CPU
+python project-c-research-assistant/src/evaluate.py            # 12-document smoke set
+python project-c-research-assistant/src/dpo_retriever.py       # DPO-style fine-tune on feedback
 ```
+
+#### Model card: fine-tuned SciFact encoder
+
+- **Base model:** `sentence-transformers/all-MiniLM-L6-v2` (Apache-2.0)
+- **Training:** in-batch-negatives contrastive loss (InfoNCE, scale 20) on 747 (claim, relevant abstract) pairs; AdamW, learning rate 2e-5, batch 32, 3 epochs, 256 tokens, seed 42
+- **Intended use:** studying retrieval fine-tuning on scientific claims. Not for judging whether a claim is true
+- **Weights:** not committed; the benchmark recreates them
+
+#### Data card: BEIR SciFact
+
+- **Source:** [`BeIR/scifact`](https://huggingface.co/datasets/BeIR/scifact) and [`BeIR/scifact-qrels`](https://huggingface.co/datasets/BeIR/scifact-qrels), pinned by revision in the script; derived from [SciFact](https://github.com/allenai/scifact)
+- **Content:** expert-written scientific claims and research abstracts, mostly biomedical; relevance is binary
+- **Licence:** the Hugging Face card says CC BY-SA 4.0; the original project releases claims under CC BY 4.0 and abstracts under ODC-By 1.0
+- **Known issue:** two test claims also appear, word for word, under different ids in train. Both are removed from training
+- **Biases:** English only, one domain; an abstract not marked relevant may still be relevant
 
 ## Setup
 
@@ -109,7 +158,7 @@ ruff check .
 pytest
 ```
 
-Tests that need PyTorch or FAISS are skipped when those are not installed. CI installs CPU-only PyTorch and also runs a short PPO training, the retrieval evaluation and one DPO retriever epoch.
+Tests that need PyTorch or FAISS are skipped when those are not installed. CI installs CPU-only PyTorch, runs the tests, checks that the untrained SciFact metrics still match the committed results, checks that PPO still solves Empty-5x5, and runs one DPO retriever epoch.
 
 ## Hardware
 
@@ -132,6 +181,7 @@ ml-portfolio/
 │   └── src/
 │       ├── ppo_agent.py     # PPO + Actor-Critic from scratch
 │       ├── train_ppo.py     # Training on MiniGrid environments
+│       ├── benchmark_ppo.py # Multi-seed evaluation against random actions
 │       ├── visualize.py     # Agent visualization (live, GIF, frames)
 │       └── record_all.py    # Batch recording of all trained agents
 │   └── demos/               # Trained agent GIFs
@@ -139,6 +189,7 @@ ml-portfolio/
 │   └── src/
 │       ├── retriever.py     # Hybrid retrieval + feedback store
 │       ├── evaluate.py      # Retrieval evaluation (MRR, NDCG, Recall)
+│       ├── benchmark_scifact.py # Held-out benchmark and fine-tuning
 │       └── dpo_retriever.py # DPO fine-tuning for dense retriever
 ├── tests/
 ├── pyproject.toml

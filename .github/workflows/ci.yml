@@ -30,6 +30,13 @@ jobs:
           --total_timesteps 2048 --save_interval 1000
       - name: Retrieval evaluation (downloads all-MiniLM-L6-v2)
         run: python project-c-research-assistant/src/evaluate.py
+      - name: SciFact benchmark, untrained systems must match the committed results
+        run: python project-c-research-assistant/src/benchmark_scifact.py --check
+      - name: PPO must still solve Empty-5x5 (one seed)
+        run: >
+          python project-b-game-agent/src/benchmark_ppo.py --env MiniGrid-Empty-5x5-v0
+          --seeds 0 --output /tmp/ppo.json &&
+          python -c "import json; r = json.load(open('/tmp/ppo.json')); assert r['ppo_sampled']['summary']['success_rate']['mean'] >= 0.95"
       - name: Retriever DPO, one epoch
         run: >
           python project-c-research-assistant/src/dpo_retriever.py --epochs 1
