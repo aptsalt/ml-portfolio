@@ -1,0 +1,227 @@
+{
+  "test": {
+    "bm25": {
+      "NDCG@10": 0.6519,
+      "Recall@10": 0.774,
+      "Recall@100": 0.8731,
+      "MRR@10": 0.6186
+    },
+    "dense": {
+      "NDCG@10": 0.6451,
+      "Recall@10": 0.7833,
+      "Recall@100": 0.925,
+      "MRR@10": 0.6047
+    },
+    "hybrid": {
+      "NDCG@10": 0.6873,
+      "Recall@10": 0.8126,
+      "Recall@100": 0.957,
+      "MRR@10": 0.6525
+    },
+    "bm25_whitespace": {
+      "NDCG@10": 0.5597,
+      "Recall@10": 0.6862,
+      "Recall@100": 0.7929,
+      "MRR@10": 0.5242
+    },
+    "dense_finetuned": {
+      "NDCG@10": 0.7032,
+      "Recall@10": 0.8603,
+      "Recall@100": 0.955,
+      "MRR@10": 0.6577
+    },
+    "hybrid_finetuned": {
+      "NDCG@10": 0.7133,
+      "Recall@10": 0.8292,
+      "Recall@100": 0.9687,
+      "MRR@10": 0.6817
+    }
+  },
+  "dev": {
+    "bm25": {
+      "NDCG@10": 0.6185,
+      "Recall@10": 0.7439,
+      "Recall@100": 0.8889,
+      "MRR@10": 0.5842
+    },
+    "dense": {
+      "NDCG@10": 0.6578,
+      "Recall@10": 0.7633,
+      "Recall@100": 0.9244,
+      "MRR@10": 0.6323
+    },
+    "hybrid": {
+      "NDCG@10": 0.6643,
+      "Recall@10": 0.7972,
+      "Recall@100": 0.9378,
+      "MRR@10": 0.6322
+    },
+    "bm25_whitespace": {
+      "NDCG@10": 0.569,
+      "Recall@10": 0.7089,
+      "Recall@100": 0.8144,
+      "MRR@10": 0.5344
+    },
+    "dense_finetuned": {
+      "NDCG@10": 0.7002,
+      "Recall@10": 0.8117,
+      "Recall@100": 0.9633,
+      "MRR@10": 0.6725
+    },
+    "hybrid_finetuned": {
+      "NDCG@10": 0.6821,
+      "Recall@10": 0.8089,
+      "Recall@100": 0.9544,
+      "MRR@10": 0.6508
+    }
+  },
+  "dev_by_epoch": [
+    {
+      "epoch": 0,
+      "NDCG@10": 0.6578,
+      "Recall@10": 0.7633,
+      "Recall@100": 0.9244,
+      "MRR@10": 0.6323
+    },
+    {
+      "epoch": 1,
+      "loss": 0.2974,
+      "NDCG@10": 0.6781,
+      "Recall@10": 0.7867,
+      "Recall@100": 0.9367,
+      "MRR@10": 0.6531
+    },
+    {
+      "epoch": 2,
+      "loss": 0.1629,
+      "NDCG@10": 0.6844,
+      "Recall@10": 0.7983,
+      "Recall@100": 0.9433,
+      "MRR@10": 0.6568
+    },
+    {
+      "epoch": 3,
+      "loss": 0.1158,
+      "NDCG@10": 0.7002,
+      "Recall@10": 0.8117,
+      "Recall@100": 0.9633,
+      "MRR@10": 0.6725
+    }
+  ],
+  "config": {
+    "dataset": "BeIR/scifact",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "seed": 42,
+    "epochs": 3,
+    "selected_epoch": 3,
+    "batch_size": 32,
+    "lr": 2e-05,
+    "max_seq_length": 256,
+    "corpus_docs": 5183,
+    "fit_queries": 657,
+    "fit_pairs": 747,
+    "dev_queries": 150,
+    "test_queries": 300,
+    "torch": "2.16.0+cpu",
+    "device": "cpu",
+    "train_queries_dropped_as_test_duplicates": 2
+  },
+  "ndcg10_vs_dense": {
+    "bm25": {
+      "mean_diff": 0.0068,
+      "ci95": [
+        -0.0313,
+        0.0441
+      ]
+    },
+    "hybrid": {
+      "mean_diff": 0.0423,
+      "ci95": [
+        0.0133,
+        0.0708
+      ]
+    },
+    "bm25_whitespace": {
+      "mean_diff": -0.0854,
+      "ci95": [
+        -0.1272,
+        -0.0438
+      ]
+    },
+    "dense_finetuned": {
+      "mean_diff": 0.0581,
+      "ci95": [
+        0.0358,
+        0.0814
+      ]
+    },
+    "hybrid_finetuned": {
+      "mean_diff": 0.0682,
+      "ci95": [
+        0.0343,
+        0.1025
+      ]
+    }
+  },
+  "error_analysis_dense_to_finetuned": {
+    "improved": 60,
+    "worsened": 28,
+    "unchanged": 212,
+    "zero_ndcg_before": 62,
+    "zero_ndcg_after": 38,
+    "largest_regressions": [
+      {
+        "query": "Incidence rates of cervical cancer have decreased.",
+        "before": 0.793,
+        "after": 0.202
+      },
+      {
+        "query": "TNFAIP3 is a tumor suppressor in glioblastoma.",
+        "before": 1.0,
+        "after": 0.431
+      },
+      {
+        "query": "Cytosolic proteins bind to iron-responsive elements on mRNAs coding for DMT1. Cytosolic proteins bind to iron-responsive elements on mRNAs coding for proteins involved in iron uptake.",
+        "before": 0.431,
+        "after": 0.0
+      },
+      {
+        "query": "Fz/PCP-dependent Pk localizes to the anterior membrane of neuroectoderm cells during zebrafish neuralation",
+        "before": 1.0,
+        "after": 0.631
+      },
+      {
+        "query": "Taking 400mg of \u03b1-tocopheryl acetate helps to prevent prostate cancer.",
+        "before": 1.0,
+        "after": 0.631
+      }
+    ],
+    "largest_gains": [
+      {
+        "query": "The PRR MDA5 is a sensor of RNA virus infection.",
+        "before": 0.0,
+        "after": 1.0
+      },
+      {
+        "query": "The PPR MDA5 has two N-terminal CARD domains.",
+        "before": 0.0,
+        "after": 1.0
+      },
+      {
+        "query": "Less than 10% of the gabonese children with Schimmelpenning-Feuerstein-Mims syndrome (SFM) had a plasma lactate of more than 5mmol/L.",
+        "before": 0.0,
+        "after": 1.0
+      },
+      {
+        "query": "Flexible molecules experience greater steric hindrance in the tumor microenviroment than rigid molecules.",
+        "before": 0.0,
+        "after": 1.0
+      },
+      {
+        "query": "Venules have a thinner or absent smooth layer compared to arterioles.",
+        "before": 0.0,
+        "after": 0.631
+      }
+    ]
+  }
+}
