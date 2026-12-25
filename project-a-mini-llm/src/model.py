@@ -222,9 +222,8 @@ class GPT(nn.Module):
                     p, mean=0.0, std=0.02 / math.sqrt(2 * config.n_layer)
                 )
 
+        # parameters() already yields the tied token/output matrix once
         n_params = sum(p.numel() for p in self.parameters())
-        # Subtract shared weight count (counted twice due to weight tying)
-        n_params -= self.transformer["wpe"].weight.numel()
         print(f"Model initialized: {n_params / 1e6:.1f}M parameters")
 
     def _init_weights(self, module):

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/aptsalt/ml-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/aptsalt/ml-portfolio/actions/workflows/ci.yml)
 
-Three learning projects: a GPT with SFT and DPO, a PPO agent for MiniGrid, and hybrid retrieval with encoder fine-tuning. The model, training loops, DPO loss, PPO and rank fusion are written directly in PyTorch and Python. Tokenization for GPT training uses `tiktoken`, datasets come from Hugging Face `datasets`, and retrieval builds on `sentence-transformers`, FAISS and `rank-bm25`.
+Three learning projects: a GPT with SFT and DPO, a PPO agent for MiniGrid, and hybrid retrieval with encoder fine-tuning. The model, training loops, DPO loss, PPO and rank fusion are written directly in PyTorch and Python. Tokenization for TinyStories training uses `tiktoken`, datasets come from Hugging Face `datasets`, and retrieval builds on `sentence-transformers`, FAISS and `rank-bm25`.
 
 ## Measured results
 
@@ -10,21 +10,62 @@ All run on CPU. The JSON files linked below are the source of every number.
 
 - **Retrieval, BEIR SciFact, 300 held-out queries:** fine-tuning MiniLM on 657 training queries raises NDCG@10 from 0.645 to **0.703** (+0.058, 95% interval 0.036 to 0.081) and Recall@10 from 0.783 to **0.860**. [Details](#project-c-hybrid-retrieval-and-encoder-fine-tuning)
 - **PPO, MiniGrid, 3 seeds, 200 evaluation episodes each:** DoorKey-5x5 is solved in every episode, against 6.5% for random actions. [Details](#project-b-ppo-game-agent)
-- **Mini LLM:** the code is tested but no trained checkpoint or loss curve is committed, so there is no result to report.
+- **Language model, Tiny Shakespeare, held-out text:** a 0.8M-parameter GPT trained from scratch reaches **2.42** bits per character, against 3.60 for a bigram model and 4.85 for a unigram model. [Details](#language-model)
 
 ## Projects
 
 ### Project A: Mini LLM + DPO Alignment
 **Skills:** Deep Learning, NLP, Transformers, Pre-training, Fine-tuning, DPO
 
-- GPT decoder-only transformer in PyTorch (GPT-2 Small shape, about 124M parameters)
-- Byte-level BPE tokenizer written from scratch as a standalone module (training uses `tiktoken`'s GPT-2 encoding)
-- Pre-training on TinyStories
+- GPT decoder-only transformer in PyTorch (configurable; the default is the GPT-2 Small shape, about 124M parameters, and the measured model below has 0.8M)
+- Byte-level BPE tokenizer written from scratch as a standalone module (TinyStories training uses `tiktoken`'s GPT-2 encoding; the Shakespeare model works on characters)
+- Pre-training scripts for TinyStories and Tiny Shakespeare
 - Supervised fine-tuning (SFT) on 52K Alpaca instructions
 - DPO alignment from scratch (no TRL dependency)
 - Cosine LR schedule, gradient accumulation, mixed precision (FP16)
 
-No checkpoints or training logs are committed, so this README quotes no training results. If `--data` points to a missing file, `dpo.py` writes a tiny sample set (five prompt pairs, repeated) that only checks the pipeline; accuracy on it says nothing about model quality.
+#### Language model
+
+The GPT in [`model.py`](project-a-mini-llm/src/model.py), trained from random weights on Tiny Shakespeare, one character at a time. The text is split in order: first 90% for training, next 5% for validation, last 5% for test. The baselines are fitted on the same training text and scored on the same test characters. Lower is better.
+
+<!-- shakespeare:start -->
+- Unigram baseline: 4.850 bits per character (perplexity 28.85)
+- Bigram baseline: 3.599 bits per character (perplexity 12.12)
+- GPT, context 64, seed 0, committed checkpoint: 2.419 bits per character (perplexity 5.35)
+- GPT, context 64, seed 1: 2.415 bits per character (perplexity 5.33)
+- GPT, context 16, seed 0: 2.432 bits per character (perplexity 5.39)
+- GPT, context 16, seed 1: 2.399 bits per character (perplexity 5.27)
+<!-- shakespeare:end -->
+
+![Validation loss by training step](project-a-mini-llm/results/shakespeare_loss.png)
+
+What the numbers say:
+
+- **The model learns far more than letter pairs.** It is about 1.2 bits per character better than the bigram baseline. Samples have speaker names, line breaks and many real words, but no sustained meaning.
+- **Longer context did not help at this budget.** Contexts of 16 and 64 characters finish level: the gap between their averages is smaller than the gap between two seeds. The short model was ahead early and the long one caught up. Both saw the same number of characters per step, so the short model also got four times as many separate sequences per batch.
+- **The test text is harder than the validation text** for every model, baselines included.
+
+Limits: two seeds, one small corpus, one learning rate shared by both context lengths, and loss still falling slowly at the last step. Each run used one CPU thread, four runs at a time on a busy shared machine, and took between 20 and 25 minutes. The scores, training log, settings and a sample are in [`results/shakespeare.json`](project-a-mini-llm/results/shakespeare.json); the list above is generated from it and a test fails if they disagree.
+
+```bash
+python project-a-mini-llm/src/shakespeare.py            # train all four runs on CPU
+python project-a-mini-llm/src/report_shakespeare.py     # redraw the figure, refresh the list above
+python project-a-mini-llm/src/shakespeare.py --check    # rescore the committed checkpoint and baselines
+python project-a-mini-llm/src/shakespeare.py --sample   # generate text
+```
+
+#### Model card: Shakespeare character GPT
+
+- **Architecture:** 4 layers, 4 heads, width 128, context 64, tied input and output embeddings, 65-character vocabulary, 804,096 parameters
+- **Training:** 3,500 steps of 1,024 characters (16 sequences of 64); AdamW, learning rate 2e-3 falling to 2e-4 on a cosine schedule after 100 warm-up steps, weight decay 0.1, no dropout, seed 0. The last step is the one kept; the test text was not used to choose it
+- **Scoring:** each test character is predicted once, from the 32 to 63 characters before it (fewer only for the first 32)
+- **Data:** [Tiny Shakespeare](https://github.com/karpathy/char-rnn/tree/master/data/tinyshakespeare), 1,115,394 characters from a subset of Shakespeare's works, checked by SHA-256. The plays are in the public domain; the char-rnn repository that distributes the file states an MIT licence. It is downloaded once and not committed
+- **Weights:** [`results/shakespeare_gpt.pt`](project-a-mini-llm/results/shakespeare_gpt.pt), 3.3 MB
+- **Intended use:** showing that the implementation trains and scoring it against simple baselines. Not a usable text generator, and not comparable with models that use other tokenizers or splits
+
+#### TinyStories, SFT and DPO
+
+No results are reported for these stages: no checkpoints or training logs from them are committed. If `--data` points to a missing file, `dpo.py` writes a tiny sample set (five prompt pairs, repeated) that only checks the pipeline; accuracy on it says nothing about model quality.
 
 ```bash
 # Validate pipeline (Mac, ~2 min)

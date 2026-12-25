@@ -24,6 +24,8 @@ jobs:
       - run: ruff check .
       - run: python -m compileall -q project-a-mini-llm/src project-b-game-agent/src project-c-research-assistant/src
       - run: pytest -q
+      - name: Shakespeare GPT, committed checkpoint and baselines must match the results file
+        run: python project-a-mini-llm/src/shakespeare.py --check
       - name: PPO smoke run
         run: >
           python project-b-game-agent/src/train_ppo.py --env MiniGrid-Empty-5x5-v0
